@@ -33,7 +33,8 @@ your seat. The tests read four settings from the environment, and none has a def
 | `LAB_USERNAME`   | Your seat's reviewer account (the one without `.intake`)                                  |
 | `LAB_PASSWORD`   | Your seat password                                                                        |
 | `CASE_REFERENCE` | Your copy of case TS-IC-15, as your queue shows it: `TS-IC-15-<your seat>`                |
-| `CI`             | Leave unset; when set to a non-empty value, tests marked `.only` are refused              |
+
+`CI` is optional: leave it unset; when set to a non-empty value, tests marked `.only` are refused.
 
 The variables are read from the process environment; `.env` files are not loaded. Type the password at a hidden
 prompt, so that it stays out of your code, your shell history and your Git commits. The tests still type it into the
