@@ -1,0 +1,22 @@
+{
+  "name": "dovada-playwright-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Starter project for automating the Dovadă teaching edition's interface in the Playwright lab.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "playwright test",
+    "test:examples": "playwright test examples.spec.ts",
+    "test:list": "playwright test --list --reporter=list",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "24.13.6",
+    "typescript": "6.0.3"
+  }
+}
