@@ -16,5 +16,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "lab.ts", "pages/**/*.ts", "tests/**/*.ts"]
+  "include": ["playwright.config.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", ".features-gen", "test-results", "playwright-report"]
 }

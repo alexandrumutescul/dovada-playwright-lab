@@ -7,6 +7,12 @@ export class QueuePage {
     return this.page.getByTestId('queue');
   }
 
+  // A signed-in reviewer lands on the queue at the instance's root.
+  async goto() {
+    await this.page.goto('/');
+    await expect(this.root).toBeVisible();
+  }
+
   row(reference: string) {
     return this.root.getByTestId(`queue-row-${reference}`);
   }

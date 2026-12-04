@@ -1,61 +1,51 @@
 # Dovadă Playwright lab
 
-<!-- Provenance: copied on 2026-12-04 from the Dovadă teaching edition's Playwright starter (dovada-web-app, starters/playwright, commit 04f54cd8), its README translated from Romanian; changed for npm, for the hosted team instances and for settings without defaults. -->
+<!-- Provenance: started on 2026-12-04 from the Dovadă teaching edition's Playwright starter (dovada-web-app, starters/playwright, commit 04f54cd8), its README translated from Romanian; rebuilt the same day as a Playwright-BDD project for npm, for the hosted team instances, with settings from .env and without defaults. -->
 
-A TypeScript project for automating the interface of the Dovadă teaching edition. Use only your team's instance and
+A TypeScript project for automating the interface of the Dovadă teaching edition with Playwright and Playwright-BDD:
+scenarios in Gherkin, step definitions in TypeScript, page objects for the screens. Use only your team's instance and
 your own seat account. The project holds its own configuration, dependencies and tests, and the tests talk to the
 instance only through the browser.
 
 ## 1. Setup and installation
 
-You need Node 24. The project pins Playwright 1.63.0 and TypeScript 6.0.3 in `package.json`, and its
-`package-lock.json` fixes every other version. From this folder:
+You need Node 24 (`.nvmrc`). `package.json` pins every tool to one version, among them Playwright 1.63.0,
+Playwright-BDD 9.2.1 and TypeScript 6.0.3, and `package-lock.json` fixes the rest. From this folder:
 
 ```sh
 npm ci
 npx playwright install chromium
-npm run typecheck
+npm run validate
 npm run test:list
 ```
 
 Installing needs access to the npm registry and to Playwright's browser download. Keep `package-lock.json` as it is:
-`npm ci` installs exactly what it lists. On Windows, if PowerShell refuses to run `npm` or `npx` because of its
-execution policy, use `npm.cmd` and `npx.cmd` instead.
+`npm ci` installs exactly what it lists. In a Git clone, `npm ci` also installs two Git hooks (husky): before each
+commit, Prettier formats the TypeScript, JavaScript, JSON and Markdown files you staged and ESLint fixes the TypeScript
+and JavaScript ones; and your commit message must follow the Conventional Commits form, for example
+`test: add the W7-2 scenario`. In a folder that is not a Git repository the hooks are left out. On Windows,
+if PowerShell refuses to run `npm` or `npx` because of its execution policy, use `npm.cmd` and `npx.cmd` instead.
 
-## 2. Your instance, account and environment variables
+## 2. Your instance, account and settings
 
 Your team's hand-out gives you the instance's address; your seat account and its password are the ones you received for
-your seat. The tests read four settings from the environment, and none has a default:
+your seat. Copy `.env.example` to `.env` (`cp .env.example .env`; on Windows `copy .env.example .env`) and replace each
+value. The tests read four settings, and none has a default:
 
-| Variable         | What to set                                                                               |
+| Setting          | What to set                                                                               |
 | ---------------- | ----------------------------------------------------------------------------------------- |
-| `BASE_URL`       | Your team's instance address, without `/login`, for example `https://<your-team-address>` |
+| `BASE_URL`       | Your team's instance address, without `/login`, for example `https://<your team address>` |
 | `LAB_USERNAME`   | Your seat's reviewer account (the one without `.intake`)                                  |
 | `LAB_PASSWORD`   | Your seat password                                                                        |
 | `CASE_REFERENCE` | Your copy of case TS-IC-15, as your queue shows it: `TS-IC-15-<your seat>`                |
 
 `CI` is optional: leave it unset; when set to a non-empty value, tests marked `.only` are refused.
 
-The variables are read from the process environment; `.env` files are not loaded. Type the password at a hidden
-prompt, so that it stays out of your code, your shell history and your Git commits. The tests still type it into the
-sign-in form, so a trace or an HTML report of a run can contain it (section 5):
-
-```sh
-# macOS and Linux (bash or zsh)
-export BASE_URL='https://<your-team-address>'
-export LAB_USERNAME='<your seat account>'
-export CASE_REFERENCE='TS-IC-15-<your seat>'
-IFS= read -rs LAB_PASSWORD && export LAB_PASSWORD
-```
-
-```powershell
-# Windows PowerShell 5.1 or PowerShell 7
-$env:BASE_URL = 'https://<your-team-address>'
-$env:LAB_USERNAME = '<your seat account>'
-$env:CASE_REFERENCE = 'TS-IC-15-<your seat>'
-$secret = Read-Host 'Seat password' -AsSecureString
-$env:LAB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
-```
+Git ignores `.env`, so your password stays out of your commits; keep the file on your own machine. A variable set in
+your shell's environment takes precedence over the same line in `.env`. The tests type the password into the sign-in
+form, so a trace or an HTML report of a run can contain it (section 5). A value left empty, or still holding a
+placeholder such as `<your seat>`, counts as unset. Put a password in single quotes if it holds a `#` or begins or ends
+with a space, for example `LAB_PASSWORD='my#pass'`: unquoted, `#` starts a comment and the spaces are dropped.
 
 Then, from this folder:
 
@@ -65,24 +55,46 @@ npm run test:examples -- --headed
 npm test
 ```
 
-`npm run test:list` finds six tests: three runnable examples and three empty exercises marked `fixme`. It needs none of
-the four settings, prints the list in the terminal without starting a browser, and does not replace the previous HTML
-report. `test:examples` runs only the examples. `test` runs the exercises too; until you implement them they are
-reported as skipped, and a skipped test is not a passed check. Without one of the four settings, each of the three
-examples fails at its start and names the settings that are missing.
+In the UI mode (`npm run test:ui`) Playwright does not run the setup project by itself: tick `setup` in the projects
+filter and run it first, and again after you change a setting or after your session expires.
 
-The examples sign in, check that your case copy is in your queue and open its details. They do not start a review or
-processing and do not submit a decision. Before signing in they switch the interface to EN and back to RO. They run one
-at a time, with no automatic retries. Each test gets a new browser context; a new context does not reset the data on
-the server.
+`npm run test:list` generates the tests from the feature files and finds seven: the sign-in of the setup project, the
+three examples and the three exercises. It needs none of the settings, prints the list in the terminal without starting
+a browser, and does not replace the previous HTML report. `test:examples` runs the setup and the examples (their tag is
+`@example`). `test` runs the exercises too; until you write them they are reported as skipped, and a skipped test is not
+a passed check. Without one of the four settings the setup fails, names the settings that are missing, and nothing else
+runs.
 
-## 3. Writing a test
+The setup project signs in once: it switches the interface to EN and back to RO, signs in, checks that the queue opens,
+and saves the signed-in session in `.auth/session.json`, which Git ignores and which holds your session's tokens. Every
+scenario then starts with that session in a new browser context. The examples check that your case copy is in your
+queue and open its details. They do not start a review or processing and do not submit a decision. The tests run one at
+a time, with no automatic retries. A new context does not reset the data on the server.
 
-`pages/login.page.ts` and `pages/queue.page.ts` group interactions that repeat. `tests/examples.spec.ts` shows the
-preparation kept apart from the check of the result. Add `*.spec.ts` files in `tests/`, import `test` and `expect` from
-`@playwright/test`, and use the page objects where they fit. Local TypeScript imports end in `.js`.
+`npm run validate` checks the formatting (Prettier), the code (ESLint, with Playwright's recommended rules on the steps
+and the setup) and the types (TypeScript); `npm run format` and `npm run lint:fix` fix what they can.
 
-Before running a test, set its precondition and its expected result from the specification you were given. Choose
+## 3. Writing a scenario
+
+The project's folders:
+
+| Path              | What it holds                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `tests/features/` | the scenarios, in Gherkin: `examples.feature` and `exercises.feature`                             |
+| `tests/steps/`    | the step definitions, one file per feature                                                        |
+| `tests/pages/`    | the page objects: `<name>.page.ts` exports `class <Name>Page`                                     |
+| `tests/fixtures/` | `fixtures.ts`: your settings, the saved session and the page objects as fixtures (`<name>Page`)   |
+| `tests/setup/`    | `auth.setup.ts`, the setup project that signs in once                                             |
+| `tests/support/`  | `environment.ts` (the settings) and `session.ts` (saving and restoring the session)               |
+| `.features-gen/`  | the Playwright tests that `bddgen` generates from the features; never edit them, Git ignores them |
+
+Write the scenario's steps in its feature file first, as the lab sheet describes the behaviour, then their definitions
+in `tests/steps/`. A step file imports `Given`, `When` and `Then` from `tests/fixtures/fixtures.ts`; each step receives
+the fixtures as its first argument: Playwright's `page`, your settings as `lab`, and the page objects such as
+`queuePage`. A new screen gets its page object in `tests/pages/` and its fixture in `fixtures.ts`. `bddgen` fails when a
+step has no definition. Local TypeScript imports end in `.js`.
+
+Before running a scenario, set its precondition and its expected result from the specification you were given. Choose
 locators by role, label or the public `data-testid` contract, limited to the relevant area. Identify a case by its
 reference, not by its position in a table. Check that a locator is unique, and justify any dependency on text and
 language. A stable identifier finds a control; it does not prove that the text shown is correct.
@@ -98,8 +110,9 @@ the failure when the condition does not appear; never turn an expired wait into 
 
 ## 4. The exercises of the Playwright lab sheet
 
-Use the Playwright lab sheet your instructor hands out with this project. `tests/exercises.spec.ts` holds only the
-titles; implement each body and replace `test.fixme` with `test` once you have designed it.
+Use the Playwright lab sheet your instructor hands out with this project. In `tests/features/exercises.feature` each
+exercise is a scenario with one placeholder step, which marks it as fixme; replace the placeholder with the exercise's
+steps once you have designed them.
 
 1. **W7-1:** queue → review → a synthetic human decision, with explicit preconditions and a check of the persisted
    state. The outcome, the amount and the justification are yours to choose, as the scenario and your assigned role
@@ -117,8 +130,8 @@ it:
 
 - A decision changes the data on the server and is final for that copy; a second decision on it is refused. Give each
   run of W7-1 its own copy.
-- Processing creates a run on the copy it starts on, and changing the documents needs a new run. Run W7-3 on a copy in
-  the `ready` state that you do not need for W7-1.
+- Processing creates a run on the copy it starts on, and changing the documents needs a new run. Keep a copy in the
+  `ready` state for W7-3 alone, apart from every copy a run of W7-1 uses.
 - Do not add administrative resets to your tests. Record the probes whose preparation you could not obtain.
 
 ## 5. Evidence and report
@@ -132,20 +145,25 @@ npm run report
 npx playwright show-trace "test-results/REPLACE-WITH-THE-FOLDER-PLAYWRIGHT-PRINTS/trace.zip"
 ```
 
-Replace the folder in that path with the one Playwright prints. To keep a screenshot of a passing step as well, a test body can take
-`testInfo` as its second argument and attach a screenshot:
+Replace the folder in that path with the one Playwright prints. To keep a screenshot of a passing step as well, a step
+can take `$testInfo` from its fixtures and attach one; for example, the definition of `the queue is loaded` in
+`tests/steps/examples.steps.ts` could become (replace it there: a second definition of the same step makes the steps
+ambiguous):
 
 ```ts
-await testInfo.attach('queue', {
-  body: await page.screenshot({ fullPage: true }),
-  contentType: 'image/png',
+Then('the queue is loaded', async ({ queuePage, page, $testInfo }) => {
+  await queuePage.expectLoaded();
+  await $testInfo.attach('queue', {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  });
 });
 ```
 
 Save the evidence of a run before the next one, in a separate folder for each report: Playwright may replace the
 previous output. Include the command, the versions of the application and of the browser, the role, the case, the
-language, the preparation, the test and the failed assertion, the expected result with its oracle, and the observed
-result. Keep the whole log and the numbers of passed, failed and skipped tests. Traces, and the HTML report that
-holds them, can contain passwords and tokens in requests, responses or the page: keep the originals locally with limited
+language, the preparation, the scenario and the failed assertion, the expected result with its oracle, and the observed
+result. Keep the whole log and the numbers of passed, failed and skipped tests. Traces, and the HTML report that holds
+them, can contain passwords and tokens in requests, responses or the page: keep the originals locally with limited
 access, hand in only evidence you have checked and cleaned of secrets and of other teams' data, and never publish a raw
 trace or report.

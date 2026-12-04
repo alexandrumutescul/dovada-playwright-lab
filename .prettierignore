@@ -1,0 +1,6 @@
+.auth/
+.features-gen/
+node_modules/
+playwright-report/
+test-results/
+package-lock.json

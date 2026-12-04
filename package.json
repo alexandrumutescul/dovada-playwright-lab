@@ -1,22 +1,43 @@
 {
   "name": "dovada-playwright-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Starter project for automating the Dovadă teaching edition's interface in the Playwright lab.",
+  "description": "Playwright-BDD lab for automating the Dovadă teaching edition's interface.",
   "type": "module",
   "engines": {
     "node": ">=24.0.0 <25"
   },
   "scripts": {
+    "prepare": "husky",
+    "bdd": "bddgen",
+    "test": "bddgen && playwright test",
+    "test:examples": "bddgen && playwright test --grep @example",
+    "test:headed": "bddgen && playwright test --headed",
+    "test:ui": "bddgen && playwright test --ui",
+    "test:list": "bddgen && playwright test --list --reporter=list",
+    "report": "playwright show-report",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "playwright test",
-    "test:examples": "playwright test examples.spec.ts",
-    "test:list": "playwright test --list --reporter=list",
-    "report": "playwright show-report"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate": "npm run format:check && npm run lint && npm run typecheck"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@types/node": "24.13.6",
-    "typescript": "6.0.3"
+    "eslint": "10.15.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-playwright": "2.12.2",
+    "globals": "17.14.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.1",
+    "playwright-bdd": "9.2.1",
+    "prettier": "3.9.8",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0"
   }
 }

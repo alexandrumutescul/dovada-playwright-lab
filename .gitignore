@@ -1,6 +1,9 @@
 node_modules/
 test-results/
 playwright-report/
+.features-gen/
+.auth/
 *.tsbuildinfo
 .env
 .env.*
+!.env.example
